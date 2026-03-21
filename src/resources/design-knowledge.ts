@@ -15,15 +15,10 @@ const typographyGuide = `# Typography Guide for Design
 - Caption: 10-12pt, regular, uppercase optional
 
 ## Font Pairing Rules
+For comprehensive font pairings organized by mood, see the ps://design/fonts resource.
+General principles:
 - Contrast principle: pair serif with sans-serif
 - Never use more than 3 fonts in one design
-- Common pairings:
-  - Playfair Display + Source Sans Pro
-  - Montserrat + Merriweather
-  - Oswald + Lato
-  - Raleway + Roboto
-  - Poppins + Inter
-  - Bebas Neue + Open Sans
 
 ## Spacing
 - Line height: 1.2-1.5x font size for body text
