@@ -30,10 +30,16 @@ import { registerHistoryTools } from './tools/history.js';
 import { registerSmartObjectTools } from './tools/smart-object.js';
 import { registerWorkflowTools } from './tools/workflow.js';
 import { registerScriptTools } from './tools/script.js';
+import { registerPaletteTools } from './tools/palette.js';
+import { registerTypographyTools } from './tools/typography.js';
+import { registerRecipeTools } from './tools/recipe.js';
 
 // Resources
 import { registerPresetResources } from './resources/presets.js';
 import { registerDesignResources } from './resources/design-knowledge.js';
+import { registerPaletteResources } from './resources/palettes.js';
+import { registerFontResources } from './resources/fonts.js';
+import { registerRecipeResources } from './resources/recipes.js';
 
 // Prompts
 import { registerDesignPrompts } from './prompts/create-design.js';
@@ -79,12 +85,18 @@ async function main(): Promise<void> {
   registerSmartObjectTools(server, connection);
   registerWorkflowTools(server, connection);
   registerScriptTools(server, connection);
+  registerPaletteTools(server, connection);
+  registerTypographyTools(server, connection);
+  registerRecipeTools(server, connection);
   log('All tools registered.');
 
   // --- 4. Register resources ---
   log('Registering resources...');
   registerPresetResources(server);
   registerDesignResources(server);
+  registerPaletteResources(server);
+  registerFontResources(server);
+  registerRecipeResources(server);
   log('All resources registered.');
 
   // --- 5. Register prompts ---
