@@ -11,6 +11,8 @@ import {
   batchOperationsScript,
   reviewScript,
 } from '../scripts/workflow.js';
+import { gatherDesignDataScript } from '../scripts/analysis.js';
+import { analyzeDesign } from '../utils/design-analyzer.js';
 
 const presetEnum = z.enum([
   'instagram-post',
@@ -147,7 +149,7 @@ export function registerWorkflowTools(server: McpServer, connection: PhotoshopCo
     {
       title: 'Review Design',
       description:
-        'Takes a screenshot of the current document via ExtendScript and returns it as base64-encoded image data alongside the full document state. This is the visual feedback loop tool — use it after making changes to verify the result looks correct.',
+        'Takes a screenshot of the current document via ExtendScript and returns it as base64-encoded image data alongside the full document state and a design analysis score (0-100) covering color harmony, contrast/WCAG, typography hierarchy, and composition balance. This is the visual feedback loop tool — use it after making changes to verify the result looks correct.',
       inputSchema: {},
       annotations: {
         readOnlyHint: true,
@@ -171,6 +173,18 @@ export function registerWorkflowTools(server: McpServer, connection: PhotoshopCo
           return { content: [{ type: 'text', text: execResult.result }] };
         }
 
+        // Gather design data and run analysis
+        let analysis = null;
+        try {
+          const dataResult = await connection.executeScript(gatherDesignDataScript(), 15000);
+          if (dataResult.success) {
+            const designData = JSON.parse(dataResult.result);
+            if (!designData.error) {
+              analysis = analyzeDesign(designData);
+            }
+          }
+        } catch { /* analysis is optional — don't fail the review */ }
+
         const content: Array<{ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }> = [];
 
         if (parsed.screenshot) {
@@ -183,7 +197,7 @@ export function registerWorkflowTools(server: McpServer, connection: PhotoshopCo
 
         content.push({
           type: 'text',
-          text: JSON.stringify(parsed.context ?? parsed, null, 2),
+          text: JSON.stringify({ documentState: parsed.context ?? parsed, analysis }, null, 2),
         });
 
         return { content };
