@@ -4,19 +4,13 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { PhotoshopConnection } from './types.js';
+import { colorSchema } from './types.js';
 import { z } from 'zod';
 import {
   createDesignScript,
   batchOperationsScript,
   reviewScript,
 } from '../scripts/workflow.js';
-
-
-const colorSchema = z.object({
-  r: z.number().min(0).max(255).describe('Red 0-255'),
-  g: z.number().min(0).max(255).describe('Green 0-255'),
-  b: z.number().min(0).max(255).describe('Blue 0-255'),
-});
 
 const presetEnum = z.enum([
   'instagram-post',
