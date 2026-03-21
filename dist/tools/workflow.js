@@ -1,13 +1,11 @@
 /**
  * Workflow tools — high-level design creation, batch operations, and visual review.
  */
+import { colorSchema } from './types.js';
 import { z } from 'zod';
 import { createDesignScript, batchOperationsScript, reviewScript, } from '../scripts/workflow.js';
-const colorSchema = z.object({
-    r: z.number().min(0).max(255).describe('Red 0-255'),
-    g: z.number().min(0).max(255).describe('Green 0-255'),
-    b: z.number().min(0).max(255).describe('Blue 0-255'),
-});
+import { gatherDesignDataScript } from '../scripts/analysis.js';
+import { analyzeDesign } from '../utils/design-analyzer.js';
 const presetEnum = z.enum([
     'instagram-post',
     'instagram-story',
@@ -126,7 +124,7 @@ export function registerWorkflowTools(server, connection) {
     // ── ps_review ───────────────────────────────────────────────────────
     server.registerTool('ps_review', {
         title: 'Review Design',
-        description: 'Takes a screenshot of the current document via ExtendScript and returns it as base64-encoded image data alongside the full document state. This is the visual feedback loop tool — use it after making changes to verify the result looks correct.',
+        description: 'Takes a screenshot of the current document via ExtendScript and returns it as base64-encoded image data alongside the full document state and a design analysis score (0-100) covering color harmony, contrast/WCAG, typography hierarchy, and composition balance. This is the visual feedback loop tool — use it after making changes to verify the result looks correct.',
         inputSchema: {},
         annotations: {
             readOnlyHint: true,
@@ -148,6 +146,18 @@ export function registerWorkflowTools(server, connection) {
                 // If parsing fails, return raw text
                 return { content: [{ type: 'text', text: execResult.result }] };
             }
+            // Gather design data and run analysis
+            let analysis = null;
+            try {
+                const dataResult = await connection.executeScript(gatherDesignDataScript(), 15000);
+                if (dataResult.success) {
+                    const designData = JSON.parse(dataResult.result);
+                    if (!designData.error) {
+                        analysis = analyzeDesign(designData);
+                    }
+                }
+            }
+            catch { /* analysis is optional — don't fail the review */ }
             const content = [];
             if (parsed.screenshot) {
                 content.push({
@@ -158,7 +168,7 @@ export function registerWorkflowTools(server, connection) {
             }
             content.push({
                 type: 'text',
-                text: JSON.stringify(parsed.context ?? parsed, null, 2),
+                text: JSON.stringify({ documentState: parsed.context ?? parsed, analysis }, null, 2),
             });
             return { content };
         }

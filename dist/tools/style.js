@@ -1,14 +1,10 @@
 /**
  * Style tools — layer effects (the POWER tool) and basic layer properties.
  */
+import { colorSchema } from './types.js';
 import { z } from 'zod';
 import { setMultipleStylesScript } from '../scripts/layer-styles.js';
 import { setLayerPropertiesScript } from '../scripts/style.js';
-const colorSchema = z.object({
-    r: z.number().min(0).max(255).describe('Red 0-255'),
-    g: z.number().min(0).max(255).describe('Green 0-255'),
-    b: z.number().min(0).max(255).describe('Blue 0-255'),
-});
 const blendModeEnum = z.enum([
     'normal', 'dissolve',
     'darken', 'multiply', 'colorBurn', 'linearBurn', 'darkerColor',
