@@ -49,16 +49,10 @@ async function main(): Promise<void> {
 
   log('Starting Photoshop MCP Pro v1.0.0...');
 
-  // --- 1. Connect to Photoshop ---
+  // --- 1. Prepare connection (lazy) ---
+  // Do NOT launch Photoshop at startup. The connection is established lazily on
+  // the first tool call so Photoshop only opens when actually used.
   const connection = new PhotoshopConnection();
-  try {
-    await connection.connect();
-    log('Connected to Photoshop.');
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    log(`WARNING: Could not connect to Photoshop: ${message}`);
-    log('Server will start anyway. Tools will fail until Photoshop is available.');
-  }
 
   // --- 2. Create MCP server ---
   const server = new McpServer({

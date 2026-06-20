@@ -70,7 +70,12 @@ export class PhotoshopConnection {
    */
   async executeScript(script: string, timeout?: number): Promise<ExecuteResult> {
     if (!this.executor) {
-      throw new Error('Not connected to Photoshop. Call connect() first.');
+      // Lazy connect: launches Photoshop on first actual use, not at startup.
+      await this.connect();
+    }
+    const executor = this.executor;
+    if (!executor) {
+      throw new Error('Not connected to Photoshop.');
     }
 
     const wrappedScript = this.wrapScript(script);
@@ -79,7 +84,7 @@ export class PhotoshopConnection {
 
     for (let attempt = 1; attempt <= MAX_RECONNECT_ATTEMPTS; attempt++) {
       try {
-        const raw = await this.executor.execute(wrappedScript, timeout);
+        const raw = await executor.execute(wrappedScript, timeout);
 
         // Check if the script itself returned an error
         if (raw.startsWith('ERROR: ')) {
@@ -104,12 +109,12 @@ export class PhotoshopConnection {
           await new Promise(r => setTimeout(r, RECONNECT_DELAY_MS));
 
           // Check if Photoshop is still running
-          const running = await this.executor.isPhotoshopRunning();
+          const running = await executor.isPhotoshopRunning();
           if (!running) {
             logger.warn('Photoshop appears to have quit. Attempting relaunch...');
             if (this.info) {
               try {
-                await this.executor.launchPhotoshop(this.info.path);
+                await executor.launchPhotoshop(this.info.path);
               } catch (launchErr) {
                 logger.error(`Relaunch failed: ${launchErr}`);
               }
